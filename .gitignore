@@ -1,0 +1,5 @@
+Logic/
+node_modules/
+dist/
+.env
+.vscode/
