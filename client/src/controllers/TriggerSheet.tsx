@@ -54,7 +54,6 @@ export const TriggerSheet = ({
         <SheetHeader>
           <SheetTitle>Select Trigger</SheetTitle>
           <SheetDescription>
-            Select Trigger type bro{" "}
             <Select>
               <SelectTrigger className="w-[170px]">
                 <SelectValue placeholder="Select trigger" />
