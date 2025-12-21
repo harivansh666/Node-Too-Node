@@ -31,6 +31,7 @@ type NodeType = {
   data: {
     type: "Action" | "Trigger";
     kind: "Price-Trigger" | "Time-Trigger" | "lighter";
+    label: string;
   };
   position: { x: number; y: number };
 };
@@ -62,10 +63,11 @@ function CreateWorkflow() {
             setNodes([
               ...nodes,
               {
-                id: `${TriggersData.id} + ${Math.random().toString()}`,
+                id: `${TriggersData.id}${Math.random().toString()}`,
                 data: {
                   type: TriggersData.kind,
-                  kind: TriggersData.description,
+                  kind: TriggersData.kind,
+                  label: TriggersData.kind,
                 },
                 position: { x: 0, y: 0 },
               },
