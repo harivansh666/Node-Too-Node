@@ -18,8 +18,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-
-import type { NodeKind, nodeMetaData } from "./CreateWorkflow";
 import { useState } from "react";
 
 const TriggersData = [
@@ -31,58 +29,79 @@ const TriggersData = [
   {
     id: "price",
     title: "Price Trigger",
-    description: "run when a price goes a above price and below tha price",
+    description: "run when a price goes above or below a threshold",
   },
 ];
 
-export const TriggerSheet = ({
-  onSelect,
-}: {
-  onSelect: (kind: NodeKind, metaData: nodeMetaData) => void;
-}) => {
-  const [metaDataState, setMetaDataState] = useState({});
+// TriggerSheet Component
+export const TriggerSheet = ({ onSelect }) => {
+  const [selectedTrigger, setSelectedTrigger] = useState(null);
+  const [isOpen, setIsOpen] = useState(true);
+
+  const handleTriggerSelect = (triggerId) => {
+    const trigger = TriggersData.find((t) => t.id === triggerId);
+    if (trigger) {
+      setSelectedTrigger(trigger);
+    }
+  };
+
+  const handleCreate = () => {
+    if (selectedTrigger) {
+      onSelect(selectedTrigger);
+      setIsOpen(false);
+      setSelectedTrigger(null);
+    }
+  };
 
   return (
-    <Sheet>
+    <Sheet open={isOpen} onOpenChange={setIsOpen}>
       <SheetTrigger asChild>
-        <Button variant="outline">Open</Button>
+        <Button variant="outline">Add Trigger</Button>
       </SheetTrigger>
-      <SheetContent
-        className="bg-white text-black w-[420px]
-      "
-      >
+      <SheetContent className="bg-white text-black w-[420px]">
         <SheetHeader>
           <SheetTitle>Select Trigger</SheetTitle>
           <SheetDescription>
-            <Select>
-              <SelectTrigger className="w-[170px]">
-                <SelectValue placeholder="Select trigger" />
-              </SelectTrigger>
-
-              <SelectContent className="top-18">
-                <SelectGroup>
-                  <SelectLabel>Triggers</SelectLabel>
-
-                  {TriggersData.map((el) => (
-                    <SelectItem
-                      key={el.id}
-                      value={el.id}
-                      onClick={() => onSelect("trigger", metaDataState)}
-                    >
-                      {el.title}
-                    </SelectItem>
-                  ))}
-                </SelectGroup>
-              </SelectContent>
-            </Select>
+            Choose a trigger type for your workflow
           </SheetDescription>
         </SheetHeader>
 
+        <Select onValueChange={handleTriggerSelect}>
+          <SelectTrigger className="w-[160px] ml-2 ">
+            <SelectValue placeholder="Select trigger" />
+          </SelectTrigger>
+
+          <SelectContent>
+            <SelectGroup>
+              <SelectLabel>Triggers</SelectLabel>
+              {TriggersData.map((item) => (
+                <SelectItem key={item.id} value={item.id}>
+                  {item.title}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+
+        {selectedTrigger && (
+          <div className="mt-2 p-3 bg-gray-50 rounded-md">
+            <p className="text-sm text-gray-600">
+              {selectedTrigger.description}
+            </p>
+          </div>
+        )}
+
         <SheetFooter>
-          <Button type="submit">Save changes</Button>
           <SheetClose asChild>
-            <Button variant="outline">Close</Button>
+            <Button variant="outline">Cancel</Button>
           </SheetClose>
+          <Button
+            type="submit"
+            onClick={handleCreate}
+            disabled={!selectedTrigger}
+          >
+            Create Trigger
+          </Button>
         </SheetFooter>
       </SheetContent>
     </Sheet>

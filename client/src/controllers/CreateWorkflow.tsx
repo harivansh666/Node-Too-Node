@@ -1,86 +1,52 @@
+import { useState, useCallback } from "react";
 import {
   addEdge,
   applyEdgeChanges,
   applyNodeChanges,
   Controls,
   ReactFlow,
-  type Edge,
-  type Node,
-  type OnConnect,
-  type OnEdgesChange,
-  // type OnNodesChange,
 } from "@xyflow/react";
-import { useCallback, useState } from "react";
 import { TriggerSheet } from "./TriggerSheet";
-
-//node box
-// const initialNodes = [
-//   { id: "n1", position: { x: 0, y: 0 }, data: { label: "Start 1" } },
-//   { id: "n2", position: { x: 0, y: 80 }, data: { label: "Node 2" } },
-//   { id: "n3", position: { x: 300, y: 180 }, data: { label: "Node 3" } },
-// ];
-
-// //edge
-// const initialEdges = [{ id: "n1-n2", source: "n1", target: "n2" }];
-
-export type NodeKind = "action" | "trigger";
-export type nodeMetaData = any;
-
-type NodeType = {
-  id: string;
-  data: {
-    type: "action" | "trigger";
-    kind:
-      | "price-trigger"
-      | "timer-trigger"
-      | "hyperliquid"
-      | "backpack"
-      | "lighter";
-    metaData: nodeMetaData;
-  };
-  position: { x: number; y: number };
-};
-
 function CreateWorkflow() {
-  const [nodes, setNodes] = useState<Node[]>([]);
-  const [edges, setEdges] = useState<Edge[]>([]);
+  const [nodes, setNodes] = useState([]);
+  const [edges, setEdges] = useState([]);
 
   const onNodesChange = useCallback(
-    (changes: any) =>
+    (changes) =>
       setNodes((nodesSnapshot) => applyNodeChanges(changes, nodesSnapshot)),
     []
   );
-  const onEdgesChange: OnEdgesChange = useCallback(
+
+  const onEdgesChange = useCallback(
     (changes) =>
       setEdges((edgesSnapshot) => applyEdgeChanges(changes, edgesSnapshot)),
     []
   );
-  const onConnect: OnConnect = useCallback(
+
+  const onConnect = useCallback(
     (params) => setEdges((edgesSnapshot) => addEdge(params, edgesSnapshot)),
     []
   );
+
+  const handleTriggerSelect = (trigger) => {
+    const newNode = {
+      id: `${trigger.id}-${Date.now()}`,
+      data: {
+        label: trigger.title,
+        type: "trigger",
+        kind: trigger.id,
+      },
+      position: { x: 250, y: 50 },
+      type: "default",
+    };
+    setNodes((nds) => [...nds, newNode]);
+  };
+
   return (
-    <div className="text-2xl font-light text-purple-500">
-      {" "}
-      {!nodes.length && (
-        <TriggerSheet
-          onSelect={(kind, metaData) => {
-            setNodes([
-              ...nodes,
-              {
-                id: Math.random().toString(),
-                data: {
-                  type: "action",
-                  kind,
-                  metaData,
-                },
-                position: { x: 0, y: 0 },
-              },
-            ]);
-          }}
-        />
-      )}
-      <div className="w-full h-screen ">
+    <div className="w-full h-screen flex flex-col">
+      <TriggerSheet onSelect={handleTriggerSelect} />
+
+      <div className="flex-1 bg-gray-600">
         <ReactFlow
           nodes={nodes}
           edges={edges}
@@ -92,7 +58,6 @@ function CreateWorkflow() {
           <Controls />
         </ReactFlow>
       </div>
-      <h2>Hehh</h2>
     </div>
   );
 }
