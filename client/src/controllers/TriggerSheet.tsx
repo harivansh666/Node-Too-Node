@@ -18,90 +18,95 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+
+import type { NodeKind } from "./CreateWorkflow";
 import { useState } from "react";
 
-const TriggersData = [
+type TriggersDataType = {
+  id: string;
+  type: "Action" | "Trigger";
+  kind: string;
+  description: string;
+};
+
+const TriggersData: TriggersDataType[] = [
   {
-    id: "timer",
-    title: "Timer",
+    id: "Action",
+    type: "Action",
+    kind: "Time-Trigger",
     description: "select a time",
   },
   {
-    id: "price",
-    title: "Price Trigger",
-    description: "run when a price goes above or below a threshold",
+    id: "Trigger",
+    type: "Trigger",
+    kind: "Price Trigger",
+    description: "run when a price goes a above price and below tha price",
   },
 ];
 
-// TriggerSheet Component
-export const TriggerSheet = ({ onSelect }) => {
-  const [selectedTrigger, setSelectedTrigger] = useState(null);
-  const [isOpen, setIsOpen] = useState(true);
-
-  const handleTriggerSelect = (triggerId) => {
-    const trigger = TriggersData.find((t) => t.id === triggerId);
-    if (trigger) {
-      setSelectedTrigger(trigger);
-    }
-  };
-
-  const handleCreate = () => {
-    if (selectedTrigger) {
-      onSelect(selectedTrigger);
-      setIsOpen(false);
-      setSelectedTrigger(null);
-    }
-  };
+export const TriggerSheet = ({
+  onSelect,
+}: {
+  onSelect: (TriggersData: TriggersDataType) => void;
+}) => {
+  const [selectedTrigger, setselectedTrigger] = useState<TriggersDataType>({
+    id: "",
+    type: "Trigger",
+    kind: "",
+    description: "",
+  });
 
   return (
-    <Sheet open={isOpen} onOpenChange={setIsOpen}>
+    <Sheet>
       <SheetTrigger asChild>
-        <Button variant="outline">Add Trigger</Button>
+        <Button variant="outline">Open</Button>
       </SheetTrigger>
       <SheetContent className="bg-white text-black w-[420px]">
         <SheetHeader>
           <SheetTitle>Select Trigger</SheetTitle>
           <SheetDescription>
-            Choose a trigger type for your workflow
+            Select Trigger type bro{" "}
+            <Select
+              value={selectedTrigger.id}
+              onValueChange={(value) => {
+                const selected = TriggersData.find((el) => el.id === value);
+                if (selected) {
+                  setselectedTrigger(selected);
+                }
+              }}
+            >
+              <SelectTrigger className="w-[170px]">
+                <SelectValue placeholder="Select trigger" />
+              </SelectTrigger>
+
+              <SelectContent className="top-18">
+                <SelectGroup>
+                  <SelectLabel>Triggers</SelectLabel>
+
+                  {TriggersData.map((el) => (
+                    <SelectItem key={el.id} value={el.id}>
+                      {el.kind}
+                    </SelectItem>
+                  ))}
+                </SelectGroup>
+              </SelectContent>
+            </Select>
           </SheetDescription>
         </SheetHeader>
 
-        <Select onValueChange={handleTriggerSelect}>
-          <SelectTrigger className="w-[160px] ml-2 ">
-            <SelectValue placeholder="Select trigger" />
-          </SelectTrigger>
-
-          <SelectContent>
-            <SelectGroup>
-              <SelectLabel>Triggers</SelectLabel>
-              {TriggersData.map((item) => (
-                <SelectItem key={item.id} value={item.id}>
-                  {item.title}
-                </SelectItem>
-              ))}
-            </SelectGroup>
-          </SelectContent>
-        </Select>
-
-        {selectedTrigger && (
-          <div className="mt-2 p-3 bg-gray-50 rounded-md">
-            <p className="text-sm text-gray-600">
-              {selectedTrigger.description}
-            </p>
-          </div>
-        )}
-
         <SheetFooter>
-          <SheetClose asChild>
-            <Button variant="outline">Cancel</Button>
-          </SheetClose>
           <Button
+            onClick={() => {
+              console.log("STATE:", selectedTrigger);
+              onSelect(selectedTrigger);
+            }}
             type="submit"
-            onClick={handleCreate}
-            disabled={!selectedTrigger}
           >
-            Create Trigger
+            Save changes
           </Button>
+          <SheetClose asChild>
+            <Button variant="outline">Close</Button>
+          </SheetClose>
         </SheetFooter>
       </SheetContent>
     </Sheet>
